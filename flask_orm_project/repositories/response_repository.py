@@ -1,4 +1,4 @@
-from models.model import db, Responses
+from models.model import db, Responses, Section
 from sqlalchemy import text
 
 class ResponseRepository:
@@ -58,3 +58,6 @@ class ResponseRepository:
             )
             for row in rows
         ]
+    
+
+    

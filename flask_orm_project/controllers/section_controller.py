@@ -38,3 +38,17 @@ def get_question_paper(form_id):
     if not paper:
         return jsonify({"message": "No question paper found for this form"}), 404
     return jsonify({"sections": paper}), 200
+
+#Get response of a particular userid in the question-paper 
+@section_bp.route("/question-paper/<int:form_id>/user/<int:user_id>", methods=["GET"])
+def get_question_paper_with_responses(form_id, user_id):
+    try:
+        paper = section_service.get_question_paper_with_responses(form_id, user_id)
+
+        if not paper:
+            return jsonify({"message": "No question paper or responses found"}), 404
+
+        return jsonify(paper), 200
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500

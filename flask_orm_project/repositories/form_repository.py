@@ -3,101 +3,43 @@ from sqlalchemy import text
 
 class FormRepository:
     """
-    Repository for Form model with joins to fetch user info.
+    ORM repository for Form with User relationship.
     """
 
-    def add(self, form: Form) -> Form:
-        sql = text("""
-            INSERT INTO forms (title, description, user_id)
-            VALUES (:title, :description, :user_id)
-            RETURNING form_id;
-        """)
-        result = db.session.execute(sql, {
-            "title": form.title,
-            "description": form.description,
-            "user_id": form.user_id
-        })
+    def add_form(self, title, description, user_id):
+        form = Form(
+            title=title,
+            description=description,
+            user_id=user_id
+        )
+        db.session.add(form)
         db.session.commit()
-        form.form_id = result.scalar()
         return form
 
-    def get_all(self) -> list[dict]:
-        """
-        Fetch all forms with their associated user info.
-        """
-        sql = text("""
-            SELECT f.form_id, f.title, f.description,
-                   u.user_id, u.user_name, u.email, u.role
-            FROM forms f
-            JOIN app_users u ON f.user_id = u.user_id
-            ORDER BY f.form_id
-        """)
-        result = db.session.execute(sql)
-        rows = result.fetchall()
+    def get_all_forms(self):
+        # Fetch all forms with user info
+        forms = Form.query.join(Form.user).order_by(Form.form_id).all()
+        return [self._form_to_dict(f) for f in forms]
 
-        return [
-            {
-                "form_id": row[0],
-                "title": row[1],
-                "description": row[2],
-                "user": {
-                    "user_id": row[3],
-                    "user_name": row[4],
-                    "email": row[5],
-                    "role": row[6]
-                }
-            }
-            for row in rows
-        ]
+    def get_form_by_id(self, form_id):
+        form = Form.query.join(Form.user).filter(Form.form_id == form_id).first()
+        if not form:
+            return None
+        return self._form_to_dict(form)
 
-    def get_by_id(self, form_id: int) -> dict | None:
-        sql = text("""
-            SELECT f.form_id, f.title, f.description,
-                   u.user_id, u.user_name, u.email, u.role
-            FROM forms f
-            JOIN app_users u ON f.user_id = u.user_id
-            WHERE f.form_id = :form_id
-        """)
-        result = db.session.execute(sql, {"form_id": form_id})
-        row = result.fetchone()
+    def get_forms_by_user(self, user_id):
+        forms = Form.query.join(Form.user).filter(Form.user_id == user_id).order_by(Form.form_id).all()
+        return [self._form_to_dict(f) for f in forms]
 
-        if row:
-            return {
-                "form_id": row[0],
-                "title": row[1],
-                "description": row[2],
-                "user": {
-                    "user_id": row[3],
-                    "user_name": row[4],
-                    "email": row[5],
-                    "role": row[6]
-                }
-            }
-        return None
-
-    def get_by_user(self, user_id: int) -> list[dict]:
-        sql = text("""
-            SELECT f.form_id, f.title, f.description,
-                   u.user_id, u.user_name, u.email, u.role
-            FROM forms f
-            JOIN app_users u ON f.user_id = u.user_id
-            WHERE f.user_id = :user_id
-            ORDER BY f.form_id
-        """)
-        result = db.session.execute(sql, {"user_id": user_id})
-        rows = result.fetchall()
-
-        return [
-            {
-                "form_id": row[0],
-                "title": row[1],
-                "description": row[2],
-                "user": {
-                    "user_id": row[3],
-                    "user_name": row[4],
-                    "email": row[5],
-                    "role": row[6]
-                }
-            }
-            for row in rows
-        ]
+    def _form_to_dict(self, form):
+        return {
+            "form_id": form.form_id,
+            "title": form.title,
+            "description": form.description,
+            "user": {
+                "user_id": form.user.user_id,
+                "user_name": form.user.user_name,
+                "email": form.user.email,
+                "role": form.user.role
+            } if form.user else None
+        }

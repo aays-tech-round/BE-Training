@@ -1,5 +1,7 @@
 from models.model import Section
 from repositories.section_repository import SectionRepository
+from repositories.question_repository import QuestionRepository
+from repositories.response_repository import ResponseRepository
 
 class SectionService:
     """
@@ -23,3 +25,6 @@ class SectionService:
 
     def get_question_paper(self, form_id: int) -> list[dict]:
         return self.repo.get_question_paper(form_id)
+    
+    def get_question_paper_with_responses(self, form_id: int, user_id: int) -> list[dict]:
+        return self.repo.get_question_paper_with_responses(form_id, user_id)
