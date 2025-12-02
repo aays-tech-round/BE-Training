@@ -1,5 +1,4 @@
 from models.model import db, User
-from sqlalchemy import text
 
 class UserRepository:
     """

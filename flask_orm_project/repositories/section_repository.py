@@ -1,5 +1,4 @@
-from models.model import db, Section, Question, Responses
-from sqlalchemy import text
+from models.model import db, Section, Responses
 
 class SectionRepository:
     """
@@ -45,7 +44,6 @@ class SectionRepository:
 
     
     #Question Paper + Responses 
-    
     def get_question_paper_with_responses(self, form_id: int, user_id: int) -> list[dict]:
         """Return question paper including responses of a specific user"""
         sections = Section.query.filter_by(form_id=form_id).all()

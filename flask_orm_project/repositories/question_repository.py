@@ -1,6 +1,4 @@
 from models.model import db, Question
-from sqlalchemy import text
-
 class QuestionRepository:
     """
     Repository for performing database operations on Question model,

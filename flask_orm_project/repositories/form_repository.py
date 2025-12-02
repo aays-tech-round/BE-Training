@@ -1,5 +1,4 @@
 from models.model import db, Form
-from sqlalchemy import text
 
 class FormRepository:
     """
@@ -17,7 +16,6 @@ class FormRepository:
         return form
 
     def get_all_forms(self):
-        # Fetch all forms with user info
         forms = Form.query.join(Form.user).order_by(Form.form_id).all()
         return [self._form_to_dict(f) for f in forms]
 

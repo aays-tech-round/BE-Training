@@ -1,5 +1,4 @@
 from models.model import db, Responses
-from sqlalchemy import text
 
 class ResponseRepository:
     """
@@ -28,6 +27,7 @@ class ResponseRepository:
 
         # populate user_name and question_text dynamically
         for r in responses:
+            r.user_id = r.user.id if r.user else None 
             r.user_name = r.user.user_name if r.user else None
             r.question_text = r.question.question_text if r.question else None
 

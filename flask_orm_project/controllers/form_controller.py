@@ -4,6 +4,7 @@ from services.form_services import FormService
 form_bp = Blueprint("form_bp", __name__)
 form_service = FormService()
 
+# Create a new form
 @form_bp.route("/forms", methods=["POST"])
 def create_form():
     data = request.json
@@ -19,7 +20,10 @@ def create_form():
         }), 201
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
+# Get all forms
 @form_bp.route("/forms", methods=["GET"])
 def get_forms():
     forms = form_service.get_all_forms()
@@ -27,6 +31,7 @@ def get_forms():
         return jsonify({"message": "No forms found"}), 404
     return jsonify(forms), 200
 
+# Get a form by ID
 @form_bp.route("/forms/<int:form_id>", methods=["GET"])
 def get_form_by_id(form_id):
     try:
@@ -35,6 +40,7 @@ def get_form_by_id(form_id):
     except ValueError as e:
         return jsonify({"error": str(e)}), 404
 
+# Get forms by a specific user
 @form_bp.route("/forms/user/<int:user_id>", methods=["GET"])
 def get_forms_by_user(user_id):
     forms = form_service.get_forms_by_user(user_id)
