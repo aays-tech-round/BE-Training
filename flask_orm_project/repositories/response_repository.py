@@ -1,63 +1,36 @@
-from models.model import db, Responses, Section
+from models.model import db, Responses
 from sqlalchemy import text
 
 class ResponseRepository:
     """
-    Repository for performing database operations on Response model.
+    ORM repository for Responses.
     """
 
-    def add(self, responses: Responses) -> Responses:
+    def add_response(self, response_value: str, user_id: int, question_id: int) -> Responses:
         """
-        Add a new response and return it with assigned response_id.
+        Add a new response and return it with response_id.
         """
-        sql = text("""
-            INSERT INTO responses (response_value, user_id, question_id)
-            VALUES (:response_value, :user_id, :question_id)
-            RETURNING response_id;
-        """)
-        result = db.session.execute(sql, {
-            "response_value": responses.response_value,
-            "user_id": responses.user_id,
-            "question_id": responses.question_id,
-            "question_text": responses.question_text
-        })
+        response = Responses(
+            response_value=response_value,
+            user_id=user_id,
+            question_id=question_id
+        )
+        db.session.add(response)
         db.session.commit()
+        return response
 
-        responses.response_id = result.scalar()
-        return responses
-
-    
-
-class ResponseRepository:
     def get_responses_by_question(self, question_id: int) -> list[Responses]:
-        sql = text("""
-            SELECT 
-                r.response_id,
-                r.response_value,
-                r.user_id,
-                r.question_id,
-                u.user_name,
-                q.question_text
-            FROM responses r
-            JOIN app_users u ON r.user_id = u.user_id
-            JOIN questions q ON r.question_id = q.question_id
-            WHERE r.question_id = :question_id
-        """)
-        
-        result = db.session.execute(sql, {"question_id": question_id})
-        rows = result.fetchall()
+        """
+        Fetch all responses for a given question.
+        Includes user_name and question_text via ORM relationships.
+        """
+        responses = Responses.query.filter_by(question_id=question_id).all()
 
-        return [
-            Responses(
-                response_id=row[0],
-                response_value=row[1],
-                user_id=row[2],
-                question_id=row[3],
-                user_name=row[4],
-                question_text=row[5]
-            )
-            for row in rows
-        ]
-    
+        # populate user_name and question_text dynamically
+        for r in responses:
+            r.user_name = r.user.user_name if r.user else None
+            r.question_text = r.question.question_text if r.question else None
+
+        return responses
 
     

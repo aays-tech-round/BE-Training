@@ -20,3 +20,5 @@ class ResponseService:
 
     def get_responses_by_question(self, question_id: int) -> list[Responses]:
         return self.repo.get_responses_by_question(question_id)
+    
+    
