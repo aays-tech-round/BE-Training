@@ -45,20 +45,11 @@ class SectionRepository:
 
     
     #Question Paper + Responses 
-
+    
     def get_question_paper_with_responses(self, form_id: int, user_id: int) -> list[dict]:
-        """
-        Build a full question paper including user's responses.
-        ORM based — no SQL.
-        """
-        
+        """Return question paper including responses of a specific user"""
         sections = Section.query.filter_by(form_id=form_id).all()
-
-        if not sections:
-            return []
-
         output = []
-
         for section in sections:
             section_dict = {
                 "section_id": section.section_id,
@@ -67,9 +58,8 @@ class SectionRepository:
                 "questions": []
             }
 
-            for question in section.questions:  # ORM relationship Section → Questions
-
-                # Fetch user response for this question
+            for question in section.questions:
+                # Query responses dynamically for this user
                 response = Responses.query.filter_by(
                     user_id=user_id,
                     question_id=question.question_id
@@ -80,6 +70,7 @@ class SectionRepository:
                     "question_text": question.question_text,
                     "response_value": response.response_value if response else None
                 })
+
 
             output.append(section_dict)
 
